@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -51,4 +52,20 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
      */
     @Query("SELECT t.category, SUM(t.amount) FROM Transaction t WHERE t.user.id = :userId AND t.deleted = false GROUP BY t.category")
     List<Object[]> sumAmountGroupedByCategory(Long userId);
+
+    /**
+     * PostgreSQL: aggregate income and expense per calendar month (YYYY-MM).
+     * Returns rows: [ monthLabel, incomeSum, expenseSum ].
+     */
+    @Query(value = """
+            SELECT TO_CHAR(t.date, 'YYYY-MM') AS ym,
+                   COALESCE(SUM(CASE WHEN t.type = 'INCOME' THEN t.amount ELSE 0 END), 0),
+                   COALESCE(SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amount ELSE 0 END), 0)
+            FROM transactions t
+            WHERE t.user_id = :userId AND t.deleted = false
+            GROUP BY TO_CHAR(t.date, 'YYYY-MM')
+            ORDER BY ym DESC
+            LIMIT 12
+            """, nativeQuery = true)
+    List<Object[]> getMonthlyAggregatesByUserId(@Param("userId") Long userId);
 }

@@ -40,4 +40,9 @@ public class DashboardSummaryResponse {
      * List of 5 most recent transactions.
      */
     private List<TransactionResponse> recentTransactions;
+
+    /**
+     * Per-month income, expenses, and net (most recent months first, up to 12).
+     */
+    private List<MonthlyTrendDto> monthlyTrends;
 }

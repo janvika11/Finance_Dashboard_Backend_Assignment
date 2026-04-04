@@ -1,6 +1,7 @@
 package com.finance.dashboard.service.impl;
 
 import com.finance.dashboard.dto.DashboardSummaryResponse;
+import com.finance.dashboard.dto.MonthlyTrendDto;
 import com.finance.dashboard.dto.TransactionResponse;
 import com.finance.dashboard.entity.Transaction;
 import com.finance.dashboard.entity.User;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -91,12 +93,45 @@ public class DashboardServiceImpl implements DashboardService {
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
 
+        List<MonthlyTrendDto> monthlyTrends = buildMonthlyTrends(user.getId());
+
         return DashboardSummaryResponse.builder()
                 .totalIncome(totalIncome)
                 .totalExpenses(totalExpenses)
                 .netBalance(netBalance)
                 .categoryBreakdown(categoryBreakdown)
                 .recentTransactions(recentTransactions)
+                .monthlyTrends(monthlyTrends)
                 .build();
+    }
+
+    private static BigDecimal toBigDecimal(Object value) {
+        if (value == null) {
+            return BigDecimal.ZERO;
+        }
+        if (value instanceof BigDecimal bigDecimal) {
+            return bigDecimal;
+        }
+        if (value instanceof Number number) {
+            return BigDecimal.valueOf(number.doubleValue());
+        }
+        return new BigDecimal(value.toString());
+    }
+
+    private List<MonthlyTrendDto> buildMonthlyTrends(Long userId) {
+        List<Object[]> rows = transactionRepository.getMonthlyAggregatesByUserId(userId);
+        List<MonthlyTrendDto> trends = new ArrayList<>();
+        for (Object[] row : rows) {
+            String month = (String) row[0];
+            BigDecimal income = toBigDecimal(row[1]);
+            BigDecimal expenses = toBigDecimal(row[2]);
+            trends.add(MonthlyTrendDto.builder()
+                    .month(month)
+                    .income(income)
+                    .expenses(expenses)
+                    .netBalance(income.subtract(expenses))
+                    .build());
+        }
+        return trends;
     }
 }

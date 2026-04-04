@@ -8,45 +8,21 @@ A production-ready RESTful backend API for a finance dashboard system built with
 
 ## Live deployment
 
-**Base URL:** [https://finance-dashboard-backend-assignment.onrender.com](https://finance-dashboard-backend-assignment.onrender.com)
+**API base URL:** [https://finance-dashboard-backend-assignment.onrender.com](https://finance-dashboard-backend-assignment.onrender.com)
 
 **Swagger UI:**
 
-- [https://finance-dashboard-backend-assignment.onrender.com/swagger-ui/index.html](https://finance-dashboard-backend-assignment.onrender.com/swagger-ui/index.html)
-- If that path 404s, try: [https://finance-dashboard-backend-assignment.onrender.com/swagger-ui.html](https://finance-dashboard-backend-assignment.onrender.com/swagger-ui.html) (SpringDoc default)
+- [Swagger (index)](https://finance-dashboard-backend-assignment.onrender.com/swagger-ui/index.html)
+- Alternate if 404: [swagger-ui.html](https://finance-dashboard-backend-assignment.onrender.com/swagger-ui.html)
 
-**Quick test (Postman):** `POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/register` with JSON body, for example:
-
-```json
-{
-    "name": "Admin User",
-    "email": "admin@finance.com",
-    "password": "admin123",
-    "role": "ADMIN"
-}
-```
-
-**Rate limiting (live):** After that user exists, send **login** **4 times in a row** (within ~60 seconds) from Postman:
-
-`POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/login`
-
-```json
-{
-    "email": "admin@finance.com",
-    "password": "admin123"
-}
-```
-
-- Requests **1–3** should return **200** with a JWT.  
-- Request **4** should return **429** with: `"Too many requests. Please try again later."` (per IP per minute).
-
-> **Note:** Free Render web services spin down after idle time; the first request after sleep may take **1–2 minutes** to wake up.
+> **Render (free tier):** The service may sleep; the first request after idle can take **1–2 minutes**.  
+> **Testing:** Use the **Live Postman checklist** section below (register, login, CRUD, rate limit — all in one place).
 
 ---
 
 ## Live Postman checklist (complete 16-step flow)
 
-**Base URL:** `https://finance-dashboard-backend-assignment.onrender.com`
+**Production `BASE`:** `https://finance-dashboard-backend-assignment.onrender.com` — prepend it to every path below (no space between `BASE` and path). Example: `POST /api/auth/register` → `POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/register`. **Local:** use `http://localhost:8081` the same way.
 
 **Important:** Use **`name`** (not `fullName`). **`role`** must be all caps: `ADMIN`, `ANALYST`, `VIEWER`.
 
@@ -60,7 +36,7 @@ Use these placeholders after login: **`ADMIN_TOKEN`**, **`ANALYST_TOKEN`**, **`V
 
 No token. Send **one at a time**:
 
-`POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/register`
+`POST /api/auth/register`
 
 ```json
 {"name": "Admin User", "email": "admin@finance.com", "password": "admin123", "role": "ADMIN"}
@@ -80,7 +56,7 @@ No token. Send **one at a time**:
 
 ### Step 2 — Login and save tokens
 
-`POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/login`
+`POST /api/auth/login`
 
 Log in as each user and copy the **`token`** from the response (save as `ADMIN_TOKEN`, `ANALYST_TOKEN`, `VIEWER_TOKEN` in Postman variables or a notepad).
 
@@ -102,7 +78,7 @@ Log in as each user and copy the **`token`** from the response (save as `ADMIN_T
 
 ### Step 3 — Create 4 transactions
 
-`POST https://finance-dashboard-backend-assignment.onrender.com/api/transactions`  
+`POST /api/transactions`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 Send **one at a time**:
@@ -129,7 +105,7 @@ Send **one at a time**:
 
 ### Step 4 — Get all transactions (paginated)
 
-`GET https://finance-dashboard-backend-assignment.onrender.com/api/transactions?page=0&size=10`  
+`GET /api/transactions?page=0&size=10`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 **Expected:** Page with **4** transactions.
@@ -138,7 +114,7 @@ Send **one at a time**:
 
 ### Step 5 — Filter by type
 
-`GET https://finance-dashboard-backend-assignment.onrender.com/api/transactions/filter?type=INCOME`  
+`GET /api/transactions/filter?type=INCOME`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 **Expected:** **2** transactions (Salary + Freelance).
@@ -147,7 +123,7 @@ Send **one at a time**:
 
 ### Step 6 — Filter by category
 
-`GET https://finance-dashboard-backend-assignment.onrender.com/api/transactions/filter?category=Food`  
+`GET /api/transactions/filter?category=Food`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 **Expected:** **1** transaction (Groceries).
@@ -156,7 +132,7 @@ Send **one at a time**:
 
 ### Step 7 — Filter by date range
 
-`GET https://finance-dashboard-backend-assignment.onrender.com/api/transactions/filter?startDate=2024-04-01&endDate=2024-04-03`  
+`GET /api/transactions/filter?startDate=2024-04-01&endDate=2024-04-03`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 **Expected:** **3** transactions (dates within range per your business rules).
@@ -165,7 +141,7 @@ Send **one at a time**:
 
 ### Step 8 — Get single transaction
 
-`GET https://finance-dashboard-backend-assignment.onrender.com/api/transactions/1`  
+`GET /api/transactions/1`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 **Expected:** **200** with one transaction (use another `id` from Step 3 if `1` does not exist).
@@ -174,7 +150,7 @@ Send **one at a time**:
 
 ### Step 9 — Update transaction
 
-`PUT https://finance-dashboard-backend-assignment.onrender.com/api/transactions/1`  
+`PUT /api/transactions/1`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 ```json
@@ -187,16 +163,16 @@ Send **one at a time**:
 
 ### Step 10 — Dashboard summary
 
-`GET https://finance-dashboard-backend-assignment.onrender.com/api/dashboard/summary`  
+`GET /api/dashboard/summary`  
 `Authorization: Bearer ADMIN_TOKEN`
 
-**Expected:** **200** with totals, category breakdown, recent transactions.
+**Expected:** **200** with totals, category breakdown, recent transactions, and **monthly trends** (up to 12 months, `YYYY-MM` per row).
 
 ---
 
 ### Step 11 — Get all users
 
-`GET https://finance-dashboard-backend-assignment.onrender.com/api/users`  
+`GET /api/users`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 **Expected:** **200** — list of users (e.g. **3** if only the registered accounts exist).
@@ -205,7 +181,7 @@ Send **one at a time**:
 
 ### Step 12 — Update user role
 
-`PUT https://finance-dashboard-backend-assignment.onrender.com/api/users/2/role?role=ANALYST`  
+`PUT /api/users/2/role?role=ANALYST`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 **Expected:** **200** — user updated (adjust `2` to the analyst user’s real `id` from Step 11 if needed).
@@ -214,7 +190,7 @@ Send **one at a time**:
 
 ### Step 13 — Deactivate user
 
-`PUT https://finance-dashboard-backend-assignment.onrender.com/api/users/3/status?active=false`  
+`PUT /api/users/3/status?active=false`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 **Expected:** **200** — user deactivated (adjust `3` to the viewer user’s real `id` if needed).
@@ -223,7 +199,7 @@ Send **one at a time**:
 
 ### Step 14 — VIEWER tries to create transaction (should fail)
 
-`POST https://finance-dashboard-backend-assignment.onrender.com/api/transactions`  
+`POST /api/transactions`  
 `Authorization: Bearer VIEWER_TOKEN`
 
 ```json
@@ -236,7 +212,7 @@ Send **one at a time**:
 
 ### Step 15 — Soft delete transaction
 
-`DELETE https://finance-dashboard-backend-assignment.onrender.com/api/transactions/4`  
+`DELETE /api/transactions/4`  
 `Authorization: Bearer ADMIN_TOKEN`
 
 **Expected:** **200 OK** — transaction soft-deleted (use the real `id` of the 4th transaction from Step 3 if not `4`).
@@ -245,7 +221,7 @@ Send **one at a time**:
 
 ### Step 16 — Rate limiting
 
-`POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/login`
+`POST /api/auth/login`
 
 ```json
 {"email": "admin@finance.com", "password": "admin123"}
@@ -316,7 +292,8 @@ src/main/java/com/finance/dashboard/
 │   ├── TransactionRequest.java
 │   ├── TransactionResponse.java
 │   ├── UserResponse.java
-│   └── DashboardSummaryResponse.java
+│   ├── DashboardSummaryResponse.java
+│   └── MonthlyTrendDto.java
 ├── security/
 │   ├── JwtService.java
 │   ├── JwtAuthFilter.java
@@ -382,64 +359,6 @@ Or: `mvn spring-boot:run` if Maven is installed globally.
 (OpenAPI JSON: `/v3/api-docs`)
 
 Hibernate automatically creates all database tables on first run (`ddl-auto=update`).
-
----
-
-## Quick Test Credentials
-
-Register these users to test the system:
-
-**Admin Account:**
-
-```json
-POST /api/auth/register
-{
-    "name": "Admin User",
-    "email": "admin@finance.com",
-    "password": "admin123",
-    "role": "ADMIN"
-}
-```
-
-**Analyst Account:**
-
-```json
-POST /api/auth/register
-{
-    "name": "Analyst User",
-    "email": "analyst@finance.com",
-    "password": "analyst123",
-    "role": "ANALYST"
-}
-```
-
-**Viewer Account:**
-
-```json
-POST /api/auth/register
-{
-    "name": "Viewer User",
-    "email": "viewer@finance.com",
-    "password": "viewer123",
-    "role": "VIEWER"
-}
-```
-
-Then login to get your JWT token:
-
-```json
-POST /api/auth/login
-{
-    "email": "admin@finance.com",
-    "password": "admin123"
-}
-```
-
-Use the token in all subsequent requests:
-
-```http
-Authorization: Bearer <your_token>
-```
 
 ---
 
@@ -561,7 +480,7 @@ Authorization: Bearer <token>
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/dashboard/summary` | Get complete financial summary |
+| GET | `/api/dashboard/summary` | Totals, category breakdown, recent txs, **monthly income/expense/net trends** |
 
 ```http
 GET /api/dashboard/summary
@@ -581,9 +500,19 @@ Authorization: Bearer <token>
         "Food": 5000.00,
         "Rent": 15000.00
     },
-    "recentTransactions": []
+    "recentTransactions": [],
+    "monthlyTrends": [
+        {
+            "month": "2024-04",
+            "income": 60000.00,
+            "expenses": 20000.00,
+            "netBalance": 40000.00
+        }
+    ]
 }
 ```
+
+`monthlyTrends`: one entry per calendar month with activity (most recent first, max **12** rows). Uses PostgreSQL `TO_CHAR` aggregation.
 
 ---
 
@@ -666,7 +595,7 @@ Access control is enforced in Spring Security (`SecurityConfig`) — unauthorize
 
 - ✅ User management with role assignment and active/inactive status
 - ✅ Financial records CRUD with filtering
-- ✅ Dashboard summary APIs with totals and category breakdown
+- ✅ Dashboard summary APIs: totals, category breakdown, recent activity, **monthly trends** (income / expenses / net per `YYYY-MM`)
 - ✅ Role based access control (VIEWER, ANALYST, ADMIN)
 - ✅ Input validation with meaningful error messages
 - ✅ Global exception handling with appropriate HTTP status codes
@@ -706,6 +635,9 @@ No server-side sessions. Each request can carry `Authorization: Bearer …`.
 
 **Rate Limiting on Login**  
 Limits repeated login calls per client IP (in-memory, single-instance friendly).
+
+**Monthly dashboard trends**  
+`DashboardServiceImpl` loads per-month income and expense sums via a **PostgreSQL native query** (`TO_CHAR`, `GROUP BY` month). Weekly granularity is not implemented; extend similarly if needed.
 
 ---
 

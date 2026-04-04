@@ -80,6 +80,8 @@ class DashboardServiceTest {
                 .thenReturn(new BigDecimal("2000.00"));
         when(transactionRepository.sumAmountGroupedByCategory(1L))
                 .thenReturn(Collections.emptyList());
+        when(transactionRepository.getMonthlyAggregatesByUserId(1L))
+                .thenReturn(Collections.emptyList());
         when(transactionRepository.findByUserIdAndDeletedFalse(
                 eq(1L), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(transaction)));
@@ -112,6 +114,8 @@ class DashboardServiceTest {
                 any(), any()))
                 .thenReturn(null);
         when(transactionRepository.sumAmountGroupedByCategory(any()))
+                .thenReturn(Collections.emptyList());
+        when(transactionRepository.getMonthlyAggregatesByUserId(any()))
                 .thenReturn(Collections.emptyList());
         when(transactionRepository.findByUserIdAndDeletedFalse(
                 any(), any(Pageable.class)))
