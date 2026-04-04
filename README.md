@@ -664,4 +664,3 @@ More than 3 login requests from the same IP within one minute. Wait up to 60 sec
 
 ---
 
-**GitHub repository:** [https://github.com/janvika11/Finance_Dashboard_Backend_Assignment](https://github.com/janvika11/Finance_Dashboard_Backend_Assignment)
