@@ -231,8 +231,8 @@ src/main/java/com/finance/dashboard/
 **1. Clone the repository:**
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/finance-dashboard-backend.git
-cd finance-dashboard-backend
+git clone https://github.com/janvika11/Finance_Dashboard_Backend_Assignment.git
+cd Finance_Dashboard_Backend_Assignment
 ```
 
 **2. Create PostgreSQL database:**
@@ -264,7 +264,7 @@ Or: `mvn spring-boot:run` if Maven is installed globally.
 
 **5. Access Swagger UI:**
 
-[http://localhost:8081/swagger-ui.html](http://localhost:8081/swagger-ui.html)
+[http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html)
 
 (OpenAPI JSON: `/v3/api-docs`)
 
@@ -664,4 +664,4 @@ More than 3 login requests from the same IP within one minute. Wait up to 60 sec
 
 ---
 
-Replace `YOUR_USERNAME` / `finance-dashboard-backend` in the clone URL with your real GitHub repository before sharing.
+**GitHub repository:** [https://github.com/janvika11/Finance_Dashboard_Backend_Assignment](https://github.com/janvika11/Finance_Dashboard_Backend_Assignment)
