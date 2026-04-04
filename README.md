@@ -1,6 +1,6 @@
 # Finance Dashboard Backend
 
-A production-ready RESTful backend API for a finance dashboard system built with Spring Boot 4.0.5 and PostgreSQL. Supports financial record management, role-based access control, and dashboard analytics.
+A RESTful backend API for a finance dashboard system built with Spring Boot 4.0.5 and PostgreSQL. Supports financial record management, role-based access control, and dashboard analytics.
 
 **Author:** Janvika Nakka · Internship assignment submission
 
