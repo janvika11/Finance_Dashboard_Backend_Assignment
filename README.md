@@ -6,6 +6,154 @@ A production-ready RESTful backend API for a finance dashboard system built with
 
 ---
 
+## Live deployment
+
+**Base URL:** [https://finance-dashboard-backend-assignment.onrender.com](https://finance-dashboard-backend-assignment.onrender.com)
+
+**Swagger UI:**
+
+- [https://finance-dashboard-backend-assignment.onrender.com/swagger-ui/index.html](https://finance-dashboard-backend-assignment.onrender.com/swagger-ui/index.html)
+- If that path 404s, try: [https://finance-dashboard-backend-assignment.onrender.com/swagger-ui.html](https://finance-dashboard-backend-assignment.onrender.com/swagger-ui.html) (SpringDoc default)
+
+**Quick test (Postman):** `POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/register` with JSON body, for example:
+
+```json
+{
+    "name": "Admin User",
+    "email": "admin@finance.com",
+    "password": "admin123",
+    "role": "ADMIN"
+}
+```
+
+**Rate limiting (live):** After that user exists, send **login** **4 times in a row** (within ~60 seconds) from Postman:
+
+`POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/login`
+
+```json
+{
+    "email": "admin@finance.com",
+    "password": "admin123"
+}
+```
+
+- Requests **1–3** should return **200** with a JWT.  
+- Request **4** should return **429** with: `"Too many requests. Please try again later."` (per IP per minute).
+
+> **Note:** Free Render web services spin down after idle time; the first request after sleep may take **1–2 minutes** to wake up.
+
+---
+
+## Live Postman checklist (16 steps)
+
+**Base URL:** `https://finance-dashboard-backend-assignment.onrender.com`
+
+**Important:** Registration JSON must use **`name`** (not `fullName`). **`role`** must be all caps: `ADMIN`, `ANALYST`, or `VIEWER`.
+
+| # | Action | Method & path | Notes |
+|---|--------|---------------|--------|
+| 1 | Register 3 users | `POST /api/auth/register` | Bodies below — register ADMIN, ANALYST, VIEWER |
+| 2 | Login, save tokens | `POST /api/auth/login` | Save `token` from each user you need |
+| 3 | Create 4 transactions | `POST /api/transactions` | `Authorization: Bearer <admin_token>` — bodies below, one at a time |
+| 4 | List transactions (paged) | `GET /api/transactions?page=0&size=10` | Bearer admin |
+| 5 | Filter by type | `GET /api/transactions/filter?type=INCOME` | Bearer admin |
+| 6 | Filter by category | `GET /api/transactions/filter?category=Food` | Bearer admin |
+| 7 | Filter by date range | `GET /api/transactions/filter?startDate=2024-04-01&endDate=2024-04-05` | Bearer admin |
+| 8 | Get one transaction | `GET /api/transactions/{id}` | Use real `id` from step 3 (e.g. `1` if first created) |
+| 9 | Update transaction | `PUT /api/transactions/{id}` | Bearer admin — body below |
+| 10 | Dashboard summary | `GET /api/dashboard/summary` | Bearer **ANALYST** or **ADMIN** (not VIEWER) |
+| 11 | List all users | `GET /api/users` | Bearer **ADMIN** only |
+| 12 | Change user role | `PUT /api/users/{id}/role?role=ANALYST` | Replace `{id}` with real user id from step 11 |
+| 13 | Deactivate user | `PUT /api/users/{id}/status?active=false` | Bearer ADMIN |
+| 14 | VIEWER must not create tx | `POST /api/transactions` | Bearer **viewer_token** — expect **403** |
+| 15 | Soft delete transaction | `DELETE /api/transactions/{id}` | Bearer admin |
+| 16 | Rate limit login | `POST /api/auth/login` ×4 rapid | Same body as step 2 — **4th → 429** |
+
+**1 — Register ADMIN:**
+
+```json
+POST /api/auth/register
+{
+    "name": "Admin User",
+    "email": "admin@finance.com",
+    "password": "admin123",
+    "role": "ADMIN"
+}
+```
+
+**1 — Register ANALYST:**
+
+```json
+{
+    "name": "Analyst User",
+    "email": "analyst@finance.com",
+    "password": "analyst123",
+    "role": "ANALYST"
+}
+```
+
+**1 — Register VIEWER:**
+
+```json
+{
+    "name": "Viewer User",
+    "email": "viewer@finance.com",
+    "password": "viewer123",
+    "role": "VIEWER"
+}
+```
+
+**2 — Login (example admin):**
+
+```json
+POST /api/auth/login
+{
+    "email": "admin@finance.com",
+    "password": "admin123"
+}
+```
+
+**3 — Transactions (send one at a time with `Authorization: Bearer <admin_token>`):**
+
+```json
+{"amount": 50000, "type": "INCOME", "category": "Salary", "date": "2024-04-01", "notes": "Monthly salary"}
+```
+
+```json
+{"amount": 10000, "type": "INCOME", "category": "Freelance", "date": "2024-04-05", "notes": "Web project"}
+```
+
+```json
+{"amount": 5000, "type": "EXPENSE", "category": "Food", "date": "2024-04-02", "notes": "Groceries"}
+```
+
+```json
+{"amount": 15000, "type": "EXPENSE", "category": "Rent", "date": "2024-04-03", "notes": "Monthly rent"}
+```
+
+**9 — Update transaction (replace `{id}`):**
+
+```json
+{"amount": 55000, "type": "INCOME", "category": "Salary", "date": "2024-04-01", "notes": "Updated salary"}
+```
+
+**14 — VIEWER create attempt (expect 403):**
+
+```json
+{"amount": 1000, "type": "INCOME", "category": "Test", "date": "2024-04-01"}
+```
+
+**16 — Rate limit:** `POST /api/auth/login` with admin email/password **four times quickly**; response #4:
+
+```json
+{
+    "error": "Too many requests. Please try again later.",
+    "status": 429
+}
+```
+
+---
+
 ## Tech Stack
 
 | Technology | Version | Purpose |
