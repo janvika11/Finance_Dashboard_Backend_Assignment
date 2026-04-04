@@ -16,17 +16,20 @@ Backend API for a finance dashboard system built with Spring Boot 4.0.5 and Post
 - Alternate if 404: [swagger-ui.html](https://finance-dashboard-backend-assignment.onrender.com/swagger-ui.html)
 
 > **Render (free tier):** The service may sleep; the first request after idle can take **1–2 minutes**.  
-> **Testing:** Use the **Live Postman checklist** section below (register, login, CRUD, rate limit — all in one place).
+> **Testing:** Use the **Live Postman checklist** section below (register, login, CRUD, rate limit ).
 
 ---
 
-## Live Postman checklist (complete 16-step flow)
+## Live Postman checklist 
 
-**Production `BASE`:** `https://finance-dashboard-backend-assignment.onrender.com` — prepend it to every path below (no space between `BASE` and path). Example: `POST /api/auth/register` → `POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/register`. **Local:** use `http://localhost:8081` the same way.
+**Production `BASE`:** `https://finance-dashboard-backend-assignment.onrender.com` — prepend it to every path below (no space between `BASE` and path).
+Example: `POST /api/auth/register` → `POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/register`. 
+**Local:** use `http://localhost:8081` the same way.
 
 **Important:** Use **`name`** (not `fullName`). **`role`** must be all caps: `ADMIN`, `ANALYST`, `VIEWER`.
 
-Use these placeholders after login: **`ADMIN_TOKEN`**, **`ANALYST_TOKEN`**, **`VIEWER_TOKEN`** (paste the real JWT from each login response). In Postman: `Authorization` → Type **Bearer Token** → paste the token.
+Use these placeholders after login: **`ADMIN_TOKEN`**, **`ANALYST_TOKEN`**, **`VIEWER_TOKEN`** (paste the real JWT from each login response). 
+In Postman: `Authorization` → Type **Bearer Token** → paste the token.
 
 **User / transaction IDs:** Steps 8–9 assume transaction `id` **1**; steps 12–13 use user ids **2** and **3**; step 15 uses transaction **4**. That matches a **fresh** database where users are registered in order (Admin, Analyst, Viewer) and four transactions are created in order. If your DB already had data, open **Step 11** first and use the real `id` values from the JSON.
 
