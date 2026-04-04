@@ -44,76 +44,68 @@ A production-ready RESTful backend API for a finance dashboard system built with
 
 ---
 
-## Live Postman checklist (16 steps)
+## Live Postman checklist (complete 16-step flow)
 
 **Base URL:** `https://finance-dashboard-backend-assignment.onrender.com`
 
-**Important:** Registration JSON must use **`name`** (not `fullName`). **`role`** must be all caps: `ADMIN`, `ANALYST`, or `VIEWER`.
+**Important:** Use **`name`** (not `fullName`). **`role`** must be all caps: `ADMIN`, `ANALYST`, `VIEWER`.
 
-| # | Action | Method & path | Notes |
-|---|--------|---------------|--------|
-| 1 | Register 3 users | `POST /api/auth/register` | Bodies below — register ADMIN, ANALYST, VIEWER |
-| 2 | Login, save tokens | `POST /api/auth/login` | Save `token` from each user you need |
-| 3 | Create 4 transactions | `POST /api/transactions` | `Authorization: Bearer <admin_token>` — bodies below, one at a time |
-| 4 | List transactions (paged) | `GET /api/transactions?page=0&size=10` | Bearer admin |
-| 5 | Filter by type | `GET /api/transactions/filter?type=INCOME` | Bearer admin |
-| 6 | Filter by category | `GET /api/transactions/filter?category=Food` | Bearer admin |
-| 7 | Filter by date range | `GET /api/transactions/filter?startDate=2024-04-01&endDate=2024-04-05` | Bearer admin |
-| 8 | Get one transaction | `GET /api/transactions/{id}` | Use real `id` from step 3 (e.g. `1` if first created) |
-| 9 | Update transaction | `PUT /api/transactions/{id}` | Bearer admin — body below |
-| 10 | Dashboard summary | `GET /api/dashboard/summary` | Bearer **ANALYST** or **ADMIN** (not VIEWER) |
-| 11 | List all users | `GET /api/users` | Bearer **ADMIN** only |
-| 12 | Change user role | `PUT /api/users/{id}/role?role=ANALYST` | Replace `{id}` with real user id from step 11 |
-| 13 | Deactivate user | `PUT /api/users/{id}/status?active=false` | Bearer ADMIN |
-| 14 | VIEWER must not create tx | `POST /api/transactions` | Bearer **viewer_token** — expect **403** |
-| 15 | Soft delete transaction | `DELETE /api/transactions/{id}` | Bearer admin |
-| 16 | Rate limit login | `POST /api/auth/login` ×4 rapid | Same body as step 2 — **4th → 429** |
+Use these placeholders after login: **`ADMIN_TOKEN`**, **`ANALYST_TOKEN`**, **`VIEWER_TOKEN`** (paste the real JWT from each login response). In Postman: `Authorization` → Type **Bearer Token** → paste the token.
 
-**1 — Register ADMIN:**
+**User / transaction IDs:** Steps 8–9 assume transaction `id` **1**; steps 12–13 use user ids **2** and **3**; step 15 uses transaction **4**. That matches a **fresh** database where users are registered in order (Admin, Analyst, Viewer) and four transactions are created in order. If your DB already had data, open **Step 11** first and use the real `id` values from the JSON.
+
+---
+
+### Step 1 — Register 3 users
+
+No token. Send **one at a time**:
+
+`POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/register`
 
 ```json
-POST /api/auth/register
-{
-    "name": "Admin User",
-    "email": "admin@finance.com",
-    "password": "admin123",
-    "role": "ADMIN"
-}
+{"name": "Admin User", "email": "admin@finance.com", "password": "admin123", "role": "ADMIN"}
 ```
-
-**1 — Register ANALYST:**
 
 ```json
-{
-    "name": "Analyst User",
-    "email": "analyst@finance.com",
-    "password": "analyst123",
-    "role": "ANALYST"
-}
+{"name": "Analyst User", "email": "analyst@finance.com", "password": "analyst123", "role": "ANALYST"}
 ```
-
-**1 — Register VIEWER:**
 
 ```json
-{
-    "name": "Viewer User",
-    "email": "viewer@finance.com",
-    "password": "viewer123",
-    "role": "VIEWER"
-}
+{"name": "Viewer User", "email": "viewer@finance.com", "password": "viewer123", "role": "VIEWER"}
 ```
 
-**2 — Login (example admin):**
+**Expected:** Each returns **200** with token/email/role.
+
+---
+
+### Step 2 — Login and save tokens
+
+`POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/login`
+
+Log in as each user and copy the **`token`** from the response (save as `ADMIN_TOKEN`, `ANALYST_TOKEN`, `VIEWER_TOKEN` in Postman variables or a notepad).
 
 ```json
-POST /api/auth/login
-{
-    "email": "admin@finance.com",
-    "password": "admin123"
-}
+{"email": "admin@finance.com", "password": "admin123"}
 ```
 
-**3 — Transactions (send one at a time with `Authorization: Bearer <admin_token>`):**
+```json
+{"email": "analyst@finance.com", "password": "analyst123"}
+```
+
+```json
+{"email": "viewer@finance.com", "password": "viewer123"}
+```
+
+**Expected:** Each returns **200** with a JWT.
+
+---
+
+### Step 3 — Create 4 transactions
+
+`POST https://finance-dashboard-backend-assignment.onrender.com/api/transactions`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+Send **one at a time**:
 
 ```json
 {"amount": 50000, "type": "INCOME", "category": "Salary", "date": "2024-04-01", "notes": "Monthly salary"}
@@ -131,19 +123,140 @@ POST /api/auth/login
 {"amount": 15000, "type": "EXPENSE", "category": "Rent", "date": "2024-04-03", "notes": "Monthly rent"}
 ```
 
-**9 — Update transaction (replace `{id}`):**
+**Expected:** **200** for each. Note each response **`id`** (often `1`, `2`, `3`, `4` on a clean DB).
+
+---
+
+### Step 4 — Get all transactions (paginated)
+
+`GET https://finance-dashboard-backend-assignment.onrender.com/api/transactions?page=0&size=10`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+**Expected:** Page with **4** transactions.
+
+---
+
+### Step 5 — Filter by type
+
+`GET https://finance-dashboard-backend-assignment.onrender.com/api/transactions/filter?type=INCOME`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+**Expected:** **2** transactions (Salary + Freelance).
+
+---
+
+### Step 6 — Filter by category
+
+`GET https://finance-dashboard-backend-assignment.onrender.com/api/transactions/filter?category=Food`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+**Expected:** **1** transaction (Groceries).
+
+---
+
+### Step 7 — Filter by date range
+
+`GET https://finance-dashboard-backend-assignment.onrender.com/api/transactions/filter?startDate=2024-04-01&endDate=2024-04-03`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+**Expected:** **3** transactions (dates within range per your business rules).
+
+---
+
+### Step 8 — Get single transaction
+
+`GET https://finance-dashboard-backend-assignment.onrender.com/api/transactions/1`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+**Expected:** **200** with one transaction (use another `id` from Step 3 if `1` does not exist).
+
+---
+
+### Step 9 — Update transaction
+
+`PUT https://finance-dashboard-backend-assignment.onrender.com/api/transactions/1`  
+`Authorization: Bearer ADMIN_TOKEN`
 
 ```json
 {"amount": 55000, "type": "INCOME", "category": "Salary", "date": "2024-04-01", "notes": "Updated salary"}
 ```
 
-**14 — VIEWER create attempt (expect 403):**
+**Expected:** **200** with updated transaction.
+
+---
+
+### Step 10 — Dashboard summary
+
+`GET https://finance-dashboard-backend-assignment.onrender.com/api/dashboard/summary`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+**Expected:** **200** with totals, category breakdown, recent transactions.
+
+---
+
+### Step 11 — Get all users
+
+`GET https://finance-dashboard-backend-assignment.onrender.com/api/users`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+**Expected:** **200** — list of users (e.g. **3** if only the registered accounts exist).
+
+---
+
+### Step 12 — Update user role
+
+`PUT https://finance-dashboard-backend-assignment.onrender.com/api/users/2/role?role=ANALYST`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+**Expected:** **200** — user updated (adjust `2` to the analyst user’s real `id` from Step 11 if needed).
+
+---
+
+### Step 13 — Deactivate user
+
+`PUT https://finance-dashboard-backend-assignment.onrender.com/api/users/3/status?active=false`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+**Expected:** **200** — user deactivated (adjust `3` to the viewer user’s real `id` if needed).
+
+---
+
+### Step 14 — VIEWER tries to create transaction (should fail)
+
+`POST https://finance-dashboard-backend-assignment.onrender.com/api/transactions`  
+`Authorization: Bearer VIEWER_TOKEN`
 
 ```json
 {"amount": 1000, "type": "INCOME", "category": "Test", "date": "2024-04-01"}
 ```
 
-**16 — Rate limit:** `POST /api/auth/login` with admin email/password **four times quickly**; response #4:
+**Expected:** **403 Forbidden**.
+
+---
+
+### Step 15 — Soft delete transaction
+
+`DELETE https://finance-dashboard-backend-assignment.onrender.com/api/transactions/4`  
+`Authorization: Bearer ADMIN_TOKEN`
+
+**Expected:** **200 OK** — transaction soft-deleted (use the real `id` of the 4th transaction from Step 3 if not `4`).
+
+---
+
+### Step 16 — Rate limiting
+
+`POST https://finance-dashboard-backend-assignment.onrender.com/api/auth/login`
+
+```json
+{"email": "admin@finance.com", "password": "admin123"}
+```
+
+Send **4 times rapidly** (within ~1 minute, same client IP).
+
+**Expected:**
+
+- Requests **1–3** → **200 OK**
+- Request **4** → **429 Too Many Requests** with body similar to:
 
 ```json
 {
